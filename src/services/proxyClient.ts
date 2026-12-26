@@ -27,7 +27,9 @@ export async function postToProxy(path: string, body: unknown, failureLabel: str
     });
     const data = await response.json();
     if (!response.ok) {
-      throw new Error(data?.error ?? `${failureLabel} error ${response.status}`);
+      // data.status is Google's own status (403 key refused, 429 quota), when the Worker passes one on.
+      const upstream = data?.status ? ` ${data.status}` : '';
+      throw new Error((data?.error ?? `${failureLabel} error ${response.status}`) + upstream);
     }
     return data;
   } finally {

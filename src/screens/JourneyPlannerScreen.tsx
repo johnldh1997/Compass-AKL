@@ -366,8 +366,10 @@ export default function JourneyPlannerScreen({ route, navigation }: Props) {
       }
       setRouteOptions(results);
       addRecentTrip(searchFrom, searchTo);
-    } catch {
-      setError(t('journey.loadError'));
+    } catch (err) {
+      // --- Directions Error Reason ---
+      // The real failure is shown too (timeout, rate limit, Google status), so it can be told apart.
+      setError(`${t('journey.loadError')} (${err instanceof Error ? err.message : String(err)})`);
     } finally {
       setLoading(false);
     }

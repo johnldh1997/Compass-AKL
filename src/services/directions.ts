@@ -1,4 +1,5 @@
 import { JourneyEndpoint, JourneyRoute, PlaceSuggestion, TransitStep, TransportMode } from '../types';
+import { withFreshPlaces } from './placeRefresh';
 import { postToProxy } from './proxyClient';
 
 // Google Places and Routes are called through the Worker (see proxyClient.ts and server/src/google.ts), which
@@ -194,10 +195,13 @@ export async function getTransitRoutes(
   destination: JourneyEndpoint,
   departureTime?: Date
 ): Promise<JourneyRoute[]> {
-  const [transitRoutes, walkingRoute] = await Promise.all([
-    computeTransitRoutes(origin, destination, departureTime),
-    getWalkingRoute(origin, destination).catch(() => null),
-  ]);
+  const [transitRoutes, walkingRoute] = await withFreshPlaces(
+    origin,
+    destination,
+    (from, to) =>
+      Promise.all([computeTransitRoutes(from, to, departureTime), getWalkingRoute(from, to).catch(() => null)]),
+    (query) => autocompletePlace(query, createSessionToken())
+  );
 
   const hasWalkingOnly = transitRoutes.some((route) => route.steps.every((step) => step.kind === 'walk'));
   if (walkingRoute && !hasWalkingOnly) {

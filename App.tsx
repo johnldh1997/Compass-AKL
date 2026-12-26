@@ -9,6 +9,7 @@ import { ActivityIndicator, Text, useColorScheme, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import BackButton from './src/components/BackButton';
+import WhatsNewPopup from './src/components/WhatsNewPopup';
 import { FavoritePlacesProvider } from './src/context/FavoritePlacesContext';
 import { FavoritesProvider } from './src/context/FavoritesContext';
 import { DismissedAlertsProvider } from './src/context/DismissedAlertsContext';
@@ -208,6 +209,7 @@ function AppContent() {
         </Stack.Navigator>
       </NavigationContainer>
       <StatusBar style={isDark ? 'light' : 'dark'} />
+      <WhatsNewPopup />
     </>
   );
 }
